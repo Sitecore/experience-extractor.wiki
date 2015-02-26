@@ -1,11 +1,9 @@
 Using Experience Extractor
 =
 
-[TOC]
-
 Data is extracted from xDB by posting _job specifications_ to Experience Extractor's REST API. The default endpoint is `/sitecore/experienceextractor/jobs`.
 
-To get started you can use the `/sitecore/admin/experienceextractor/shell.aspx`that provides syntax highlighting and handles posting and handles requests to the API.
+To get started you can use the `/sitecore/admin/experienceextractor/shell.aspx`that provides syntax highlighting and handles requests to the API.
 
 ##Job specifications
 A job specification consists of
@@ -18,24 +16,25 @@ Job specifications are represented in JSON. A very simle one can look like this
 ```javascript
 {
 	"source": {
-	    "xdb": { 		                    //Load data from xDB      
-	        "filters": [{"limit": 1000}] 	//Limit the number of visits to 1000
+	    "xdb": { 		                    // Load data from xDB
+	          
+	        "filters": [{"limit": 1000}] 	// Limit the number of
+									        // visits to 1000
 		}
 	},
 	
 	"mapper": {
 		"tables": [		
          {
-            "name": "VisitsByMonth",  //Create a table with the name 
-							          //"VisitsByMonth" in the output
+            "name": "VisitsByMonth",  // Create a table with the name 
+							          // "VisitsByMonth" in the output
             "fields": [
-               {"date": "month"},      //Add columns related to visit date
-						               //and aggregate visits by month
+               {"date": "month"},      // Aggregate visits by month
 						               
-	           "facts"	               //Add the columns Visits, Value, 
-							           //Bounces, Conversions, TimeOnSite, 
-							           //PageViews and Count
-							           //for the aggregated rows
+	           "facts"	               // Add the columns Visits, Value, 
+							           // Bounces, Conversions, TimeOnSite, 
+							           // PageViews and Count
+							           // for the aggregated rows
             ]
          }
       ]
@@ -45,9 +44,9 @@ Job specifications are represented in JSON. A very simle one can look like this
 
 If you run this job in the shell you will get a ZIP-file containing the two CSV files `VisitsByMonth.txt` and `StartDateTime.txt` with this schema
 
-![Schema of the exported files](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample01.png)
+![Schema of the exported files](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample01.png?raw=true)
 
-The table "VisitsByMonth" has more columns than the two "fields" specified in the job (`date` and `facts`), and a date dimension table has been added. This is a central concept in Experience Extractor, where a "field" means “Add columns and tables related to this information”. The `date` field adds a date dimension and associates it with a foreign key (StartDateTimeId) in the main table. Here "Month" is specified to aggregate visits per month, but other options are "Year", "Quarter" and "Day".
+The table "VisitsByMonth" has more columns than the two "fields" specified in the job (`date` and `facts`), and a date dimension table has been added. This is a central concept in Experience Extractor, where a "field" means "Add columns and tables related to this information". The `date` field adds a date dimension and associates it with a foreign key (StartDateTimeId) in the main table. Here "Month" is specified to aggregate visits per month, but other options are "Year", "Quarter" and "Day".
 
 The date fields can also be included in the main table by setting `inline` attribute in the `date` field
 ```javascript
@@ -61,10 +60,10 @@ The date fields can also be included in the main table by setting `inline` attri
 
 This extract one file with this schema
 
-![Date fields inlined](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample02.png)
+![Date fields inlined](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample02.png?raw=true)
 
 
-The column VisitsByMonthId” is a hash key for the aggregated rows that is automatically generated from the dimensions in the table. Since the only dimension is “StartDateTime”, this could be used for key as well 
+The column VisitsByMonthId" is a hash key for the aggregated rows that is automatically generated from the dimensions in the table. Since the only dimension is "StartDateTime", this could be used for key as well 
 
 ```javascript
 {"date": {"resolution": "month", "inline": true, "key": true}}
@@ -101,13 +100,13 @@ Let’s add two dimensions from Experience Analytics (XA) and export all visits 
    }
 
 ```
-Now the schema looks like this. Each Experience Analytics, `xa`, dimension adds two fields; the dimension’s “key” and its label. The label is the friendly name, for example the label for “DK” is “Denmark” in the _By Country_ dimension.
+Now the schema looks like this. Each Experience Analytics, `xa`, dimension adds two fields; the dimension’s "key" and its label. The label is the friendly name, for example the label for "DK" is "Denmark" in the _By Country_ dimension.
 
-![Experience Analytics dimensions included](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample03.png)
+![Experience Analytics dimensions included](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample03.png?raw=true)
 
 Dimensions from Experience Analytics can be specified either as with dimension's ID, or a path relative to `/sitecore/system/Marketing Control Panel/Experience Analytics/Dimensions/` in the master database
 
-Instead of using the `limit` filter the `daterange` filter is used filter the extracted data by dates. The “Z”s ending the dates mean that they are UTC dates to ignore local time zone. If the “Z” had not been there, running the above job in CET (GMT + 1) would give all visits from 2014-12-31 23:00 to 2015-01-31 23:00.
+Instead of using the `limit` filter the `daterange` filter is used filter the extracted data by dates. The "Z"s ending the dates mean that they are UTC dates to ignore local time zone. If the "Z" had not been there, running the above job in CET (GMT + 1) would give all visits from 2014-12-31 23:00 to 2015-01-31 23:00.
 
 
 
@@ -128,7 +127,7 @@ Filters are defined in `/sitecore/system/Marketing Control Panel/Experience Anal
 
 
 ###Dimension tables
-Experience Analytics dimensions can be combined in separate dimension tables. This reduces the size of the output and can be used to logically group different dimensions when data is analyzed. In the specification below a `dimension` field is added to extract a dimension table named “Geo” with the three Experience Analytics dimensions “Country”, “Region” and “City”. This makes sense because there is a hierarchical relationship between these. A hash key is generated for each “Geo” row and this key is used as reference in the main table (VisitsByMonth)
+Experience Analytics dimensions can be combined in separate dimension tables. This reduces the size of the output and can be used to logically group different dimensions when data is analyzed. In the specification below a `dimension` field is added to extract a dimension table named "Geo" with the three Experience Analytics dimensions "Country", "Region" and "City". This makes sense because there is a hierarchical relationship between these. A hash key is generated for each "Geo" row and this key is used as reference in the main table (VisitsByMonth)
 
 ```javascript
 "fields": [
@@ -147,10 +146,10 @@ Experience Analytics dimensions can be combined in separate dimension tables. Th
 
 ```
 
-![Geographical Experience Analytics dimensions in separate table](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample04.png)
+![Geographical Experience Analytics dimensions in separate table](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample04.png?raw=true)
 
 ###Child tables
-Some Experience Analytics dimensions generate more than one row per visit, for example “Pages/By Page URL” emits a row for each distinct page visited. In this case they are added as tables instead of fields in the job as in this example:
+Some Experience Analytics dimensions generate more than one row per visit, for example "Pages/By Page URL" emits a row for each distinct page visited. In this case they are added as tables instead of fields in the job as in this example:
 
 ```javascript
 mapper: {
@@ -182,11 +181,11 @@ mapper: {
 
 This adds a child table to VisitsByMonth that aggregates rows for each PageUrlKey. The hash key from VisitsByMonth is used as parent key.
 
-![Experience Analytics dimensions added as child table](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample05.png)
+![Experience Analytics dimensions added as child table](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample05.png?raw=true)
 
-From this export we can for instance analyze “Most frequently visited pages by country and campaign” for different time periods. This is one way that could look like in a pivot table in Excel with a slicer for country and a timeline
+From this export we can for instance analyze "Most frequently visited pages by country and campaign" for different time periods. This is one way that could look like in a pivot table in Excel with a slicer for country and a timeline
 
-![Experience Analytics dimensions added as child table](http://lt-nkj1dk1.dk.sitecore.net/xx/Pivot01.png)
+![Experience Analytics dimensions added as child table](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Pivot01.png?raw=true)
 
 
 ###Export to database
@@ -228,7 +227,7 @@ Both have a resolution option.
 
 The fully expanded tables have these fields:
 
-![Experience Analytics dimensions added as child table](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample06.png)
+![Experience Analytics dimensions added as child table](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample06.png?raw=true)
 
 To limit the extracted data to a specific date range use the `daterange` filter in the data source:
 
@@ -240,7 +239,7 @@ To limit the extracted data to a specific date range use the `daterange` filter 
 	     }}]
       }
 ```
-If start or end is omitted the filter will give all visits “since start” or “until end”. Start is inclusive and end is exclusive, i.e. StartDateTime >= start and StartDateTime < end.
+If start or end is omitted the filter will give all visits "since start" or "until end". Start is inclusive and end is exclusive, i.e. StartDateTime >= start and StartDateTime < end.
 
 ###Sampling
 To reduce the amount of extracted data a random sample can be made with the `sample`filter. Trends and patterns in such samples will typically be representative for the population but require less processing power and storage space. 
@@ -254,8 +253,8 @@ Sampling is based on IDs stored in xDB so the same results will be extracted if 
 
 ```javascript
 "filters": [
-            {"sample": {percentage: .1}}, //”First” 10 %
-            {"sample": {percentage: .1, offset: .1}} //”Next” 10 %
+            {"sample": {percentage: .1}}, //"First" 10 %
+            {"sample": {percentage: .1, offset: .1}} //"Next" 10 %
 	etc..
          ]
 ```
@@ -263,7 +262,7 @@ Sampling is based on IDs stored in xDB so the same results will be extracted if 
 Sampling can be combined with other filters
 
 ###Localization
-If month names, Experience Analytics dimension labels, item properties etc. are needed in another language than English, specify the attribute “labels” in the job specification
+If month names, Experience Analytics dimension labels, item properties etc. are needed in another language than English, specify the attribute "labels" in the job specification
 
 ```javascript
 {
@@ -291,18 +290,18 @@ In some cases it may be convenient to include property values from `VisitData`, 
 
 For tables `pages`, `events` and `goals` creates child table for these. If `events` or `goals` are added to a table with visits, all events or goals in a visit are listed regardless of page.
 
-The syntax to access properties and fields is “Property on object[/Field name in item database]”.
+The syntax to access properties and fields is "Property on object[/Field name in item database]".
 
 For example
 `"GeoData.Country"` will return a visit’s country code
 `"Item.Id/@DisplayName"` will look up the item with the ID `Item.Id`  from `PageData` and return its display name
-`PageEventDefinitionId/Goal Facet 1` will return a goal's value in the field “Goal Facet 1”
+`PageEventDefinitionId/Goal Facet 1` will return a goal's value in the field "Goal Facet 1"
  
 In this example visits, pages and goals are extracted:
 ```javascript
 {
    "labels": "en-US",
-   "source": “xdb”,
+   "source": "xdb",
    "mapper": {
       "tables": [
          {
@@ -349,7 +348,7 @@ In this example visits, pages and goals are extracted:
 }
 ```
 
-![Experience Analytics dimensions added as child table](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample07.png)
+![Experience Analytics dimensions added as child table](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample07.png?raw=true)
 
 ###A/B and Multi-variate tests
 This example demonstrates how to get detailed information about an MV Test made in Sitecore.
@@ -392,16 +391,16 @@ This example demonstrates how to get detailed information about an MV Test made 
  ]
 ```
 
-![Experience Analytics dimensions added as child table](http://lt-nkj1dk1.dk.sitecore.net/xx/Sample08.png)
+![Experience Analytics dimensions added as child table](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Sample08.png?raw=true)
 
-The test was a simple A/B test, and the variation exposed to the visitor is contained in “MvTestVar1” and “MvTestVar1Name”. The facts “ValueBefore”, “ValueAfter” and “ValueTotal” contain the aggregated engagement value for each variation before, after the test and in total repectively. The “winner” of this test will be the variation with the highest “ValueAfter” value, but since campaign and geographical information are included, the extracted data can be used to see if different visitors prefer different variants. If so this would suggest that a personalization rule should be added and tested.
-In the same way the GoalsBefore and GoalsAfter tables contain the events that happened before and after the test. Dividing the value of “Visits” from GoalsAfter with “Visits” in VisitByMonth gives the conversion rate for each goal with the option to slice and dice based on campaign, date and geographical information.
+The test was a simple A/B test, and the variation exposed to the visitor is contained in "MvTestVar1" and "MvTestVar1Name". The facts "ValueBefore", "ValueAfter" and "ValueTotal" contain the aggregated engagement value for each variation before, after the test and in total repectively. The "winner" of this test will be the variation with the highest "ValueAfter" value, but since campaign and geographical information are included, the extracted data can be used to see if different visitors prefer different variants. If so this would suggest that a personalization rule should be added and tested.
+In the same way the GoalsBefore and GoalsAfter tables contain the events that happened before and after the test. Dividing the value of "Visits" from GoalsAfter with "Visits" in VisitByMonth gives the conversion rate for each goal with the option to slice and dice based on campaign, date and geographical information.
 
 ###Matrices and paths
-Adding a `matrix` component in `tables` generates adjacency lists that can be interpreted as a matrix. This can be used to answer the questions “which pages lead to other pages?”, “which events occurred together” or be used in more advanced scenarios to find similar pages based on PCA or calculate page ranks.
+Adding a `matrix` component in `tables` generates adjacency lists that can be interpreted as a matrix. This can be used to answer the questions "which pages lead to other pages?", "which events occurred together" or be used in more advanced scenarios to find similar pages based on PCA or calculate page ranks.
 Below is an example of a table that shows the number of visits where goals occurred together
 
-![Experience Analytics dimensions added as child table](http://lt-nkj1dk1.dk.sitecore.net/xx/Pivot02.png)
+![Experience Analytics dimensions added as child table](https://github.com/Sitecore/experience-extractor/blob/master/doc-resources/Pivot02.png?raw=true)
 
 The diagonal is the number of visits where the goal was converted, and the off-diagonals are where they occurred together.
 
@@ -470,7 +469,7 @@ This will include the component with the  main parameter set to the specified va
 ```
 Each registered component is provided by /sitecore/experienceextractor/jobs/metadata with the following information:
 
--	Key: The key to use in a job specification, for example “xdb” or “facts”
+-	Key: The key to use in a job specification, for example "xdb" or "facts"
 -	Application: Where it can be used IDataSource, IFieldMapper, ITableMapper, TableDefinition or ISplitter
 -	Name
 -	Description
@@ -480,7 +479,7 @@ Each registered component is provided by /sitecore/experienceextractor/jobs/meta
 	- Type: The expected type
 	- Description
 	- DefaultValue: The default value if omitted
-	- IsMainParameter: If true, this parameter is set in the short hand notation {key: “(value)”}
+	- IsMainParameter: If true, this parameter is set in the short hand notation {key: "(value)"}
 
 For example `xdb` is stated as follows:
 ```javascript
@@ -562,15 +561,15 @@ Job status is returned in this format
   "Id": "Job ID",
   "Created": "Created date",
   "Ended": "Ended date (null if processing)",
-  "ItemsProcessed": “The number of items processed”,
-  "Progress": “Percentage of estimated number of items processed. Can be null if unknown”,
+  "ItemsProcessed": "The number of items processed",
+  "Progress": "Percentage of estimated number of items processed. Can be null if unknown",
   "Status": "Job status",
-  "StatusText": “Description related to current job status”,
-  "SizeLimitExceeded": “true if job was ended prematurely due to size limit constraints”,
-  "Url": “The url of this job status",
+  "StatusText": "Description related to current job status",
+  "SizeLimitExceeded": "true if job was ended prematurely due to size limit constraints",
+  "Url": "The url of this job status",
   "ResultUrl": "When a job has successfully completed, the URL to download the results",
-  "Specification": "The JSON job specification"
-  “LastException”: “If a job failed this will contain a description of the exception”
+  "Specification": "The JSON job specification",
+  "LastException": "If a job failed this will contain a description of the exception"
 }
 ```
 
@@ -622,15 +621,37 @@ Experience Extractor can be extended with domain specific data and to support cu
 
 Example scenarios:
 
-- A "Put in basket" is registered during the visit with the basket value and number of items as custom data. These numbers are added as facts that can be combined with Experience Analytics dimensions and used to evaluate MV tests. `IFieldMapper`
+- A "Put in basket" event is registered during the visit with the basket value and number of items as custom data. These numbers are added as facts that can be combined with Experience Analytics dimensions and used to evaluate MV tests. `IFieldMapper`
 
 -	An order with order lines has been added as custom data on visits where a purchase was made. An option to include child tables with the items purchased is added to treat these items in the same way as pages and goals. (`ITableMapper` and `IFieldMapper` for custom item fields)
--	“Testing without a test”. What happened before and after a custom criteria (spend 4 minutes in support section, read article, put first item in basket etc.).  If needed a “split” can have more than two states (e.g. Before entering support section, Before spending 4 minutes, after). `ISplitter`
 
--	Extractions are compiled into a format easier to use with my preferred application (Tableau, Gephi, etc) (`ITableDataPostProcessor`)
+-	"Testing without a test". What happened before and after a custom criteria (spend 4 minutes in support section, read article, put first item in basket etc.).  If needed a "split" can have more than two states (e.g. Before entering support section, Before spending 4 minutes, after). `ISplitter`
+
+-	Extracted data is compiled into a format easier to use with my preferred application (Tableau, Gephi, etc) (`ITableDataPostProcessor`)
 
 ###Registering a field for a simple custom value
-This example sums the "BasketValue" from `CustomValues` in "Put in basket" events that happened during a visit
+This example adds `basketvalue` that sums the "BasketValue" from `CustomValues` in "Put in basket" events that happened during visits.
+
+This enables basket value to aggregated over dimensions just like `facts` in a job specification like:
+```javascript
+...
+"tables": [
+      {
+         "name": "VisitsWithBasketValue",
+         "fields": [
+            {"date": {"resolution": "date"}},
+            {"xa": "Visits/By Country"},
+            {"xa": "Visits/By Campaign"},
+            "basketvalue",
+            "facts"
+         ]
+      }
+   ]
+...
+```
+
+The implementation is
+
 ```c#
 //This attribute registers the factory and provides documentation in /sitecore/experienceextractor/jobs/metadata
     [ParseFactory("basketvalue", "Basket value", description: "The basket value at the end of the visit")]
@@ -681,18 +702,18 @@ The assembly including the extensions must be registered in the configuration fi
 </parsing>
 
 ```
-  
-###Adding facts with domain specific calculations
-If basket value should also be analyzed per page and goals a more advanced implementation is needed. In this example options are provided to give the basket value and number of items in the basket
+The parse factories in the assembly are automatically discovered from the `ParseFactoryAttribute` on application startup
 
-- At the end of the visit as before
+###Adding facts with domain specific calculations
+In the previous example basket value was added as a fact for an entire visit, and now assume the option to analyze basket value per page and goals is also needed. In this example options are provided to give the basket value and number of items in the basket:
+
+- At the end of the visit
 - At the time a page was visited
-- The change in basket value when a page was visited
+- The change in basket value and item count when a page was visited
 
 In this example the `ParseState` is accessed to get values from a job specification and the `ProcessingScope` is used to determine if the current item being processed is a visit, a page or an event. In this way the same `basketfacts` can be used both for visits, pages and events, and provide information based on the context where it is applied.
 
-This example is slightly more involved, but once a `ParseFactory` like this has been made once and for all it can be used in combination with any other fields and tables in job specifications.
-
+Note how `ParseFactoryParameterAttribute`s are used to provide documentation.
 
 ```c#
 [ParseFactory("basketfacts", "Basket facts", description: "Basket value and number of items in basket"),        
@@ -792,4 +813,35 @@ This example is slightly more involved, but once a `ParseFactory` like this has 
             EndOfVisit
         }       
     }    
+```
+
+With this the following is now possible:
+```javascript
+...
+"tables": [
+      {
+         "name": "VisitsWithBasketValue",
+         "fields": [
+            {"date": {"resolution": "date"}},
+            {"xa": "Visits/By Country"},
+            {"xa": "Visits/By Campaign"},
+            "basketfacts", //Basket value and number items in basket at the end of visit
+            "facts"
+         ],
+			tables: [
+				pages: {
+					name: "Pages",
+					fields: [
+						{"page": "/@DisplayName"},
+						"facts"
+						//Aggregate basket value and number of items per page
+						{"basketfacts": {"calculation": "current"}},
+						//Add DeltaBasketValue and DeltaItemCount
+						{"basketfacts": {"calculation": "delta", prefix: "Delta"}}
+					]
+				}
+			]
+      }
+   ]
+...
 ```
