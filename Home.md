@@ -3,7 +3,12 @@ Using Experience Extractor
 
 Data is extracted from xDB by posting _job specifications_ to Experience Extractor's REST API. The default endpoint is `/sitecore/experienceextractor/jobs`.
 
-To get started you can use the `/sitecore/admin/experienceextractor/shell.aspx`that provides syntax highlighting and handles requests to the API.
+To get started you can use the `/sitecore/admin/experienceextractor/shell.aspx`that provides syntax highlighting and handles requests to the API. 
+
+As of version 0.2.x you can also open "Experience Extractor" from Sitecore's launch pad. This provides a [user interface](https://raw.githubusercontent.com/wiki/Sitecore/experience-extractor/resources/02x-ui.png) around the shell to assist building jobs. 
+
+> The shell in the UI uses [YAML](http://yaml.org/) since it's more compact than JSON, and adds the "msaccess" post processor to jobs. This requires [Microsoft.ACE.OLEDB.12.0](http://www.microsoft.com/en-us/download/details.aspx?id=13255) to be installed on the server (typically the x64 version). 
+
 
 ##Job specifications
 A job specification consists of
